@@ -91,7 +91,8 @@ public final class ShelfCoverView extends View implements CrtTheme.Listener {
             canvas.drawRect(spine,line,spine+line,height-line,paint);
             canvas.drawRect(inset,height*.23f,width-inset,height*.23f+line,paint);
             canvas.drawRect(inset,height*.77f,width-inset,height*.77f+line,paint);
-            paint.setTypeface(archive?Typeface.create("serif",Typeface.BOLD):CrtFonts.pixel());
+            paint.setTypeface(archive || AppTheme.CLASSIC.equals(AppTheme.id())
+                    ? NoirUi.SERIF : CrtFonts.pixel());
             paint.setTextAlign(Paint.Align.CENTER);paint.setAntiAlias(archive);
             paint.setColor(CrtTheme.accent());paint.setTextSize(Math.min(width*.46f,height*.29f));
             canvas.drawText(initial,(width+spine)/2,height*.47f-(paint.ascent()+paint.descent())/2,paint);

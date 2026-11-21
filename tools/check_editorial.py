@@ -99,8 +99,9 @@ checks = {
     "original centered-cover layout stays":
         "centeredCoverTop()" in home and "centeredTop" in home,
     "Cartoteka masthead and filter controls stay":
-        "EST. 2026" in home and "ЛИЧНАЯ КОЛЛЕКЦИЯ" in home
-        and "NoirHomeStyle.EDGE, 20" in home,
+        'NoirUi.text(c, "VELORA"' in home and 'NoirUi.text(c, "Картотека"' in home
+        and 'String[] labels = {"Все", "Читаю", "Прочитано"}' in home
+        and "active ? VeloraDesign.EDITORIAL_GOLD" in home,
     "reading and book-journal actions remain":
         'read = action(c, "Читать"' in ticket and 'diary = action(c, "Дневник"' in ticket,
     "cover-matched three-band glow stays behind selected 3D book":
@@ -133,9 +134,10 @@ checks = {
     "experimental gallery removed from theme menu and router":
         "archive_gallery_lab" not in themes and "ARCHIVE_GALLERY" not in routing
         and "Архивная галерея" not in settings,
-    "original beige and rust palette remains":
+    "Cartoteka shares the cream paper and blue ink with the main theme":
         "NoirDotPaper.PAPER" in style and "VeloraDesign.EDITORIAL_ACCENT" in style
-        and "0xffa94f3b" in read(path + "VeloraDesign.java"),
+        and "VeloraDesign.EDITORIAL_PAPER" in read(path + "NoirDotPaper.java")
+        and "new BookplateView(c)" in home,
     "no old unlicensed Schueler font required":
         "schuelerBold" not in fonts,
     "EPUB footnotes do not navigate away for marked notes":
@@ -148,8 +150,9 @@ checks = {
         and "final int background=archive?paper:" in read(path + "FootnotePopup.java")
         and 'if(archive)body.setTypeface(Typeface.create("serif",Typeface.NORMAL));' in
             read(path + "FootnotePopup.java"),
-    "version 0.9.161":
-        bool(re.search(r"versionCode:\s*261\s+versionName:\s*0\.9\.161",manifest)),
+    "APK version follows the app's 0.9.x versioning":
+        (version := re.search(r"versionCode:\s*(\d+)\s+versionName:\s*0\.9\.(\d+)", manifest))
+        and int(version[1]) == 100 + int(version[2]),
 }
 apk = ROOT / "build-output/Velora-CRT.apk"
 if apk.is_file():

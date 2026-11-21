@@ -58,19 +58,16 @@ final class NoirCatalogSheet extends Dialog {
 
         LinearLayout header=new LinearLayout(context);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title=NoirUi.text(context,"Журнал",27,NoirHomeStyle.INK,NoirUi.HEADLINE);
+        TextView title=NoirUi.text(context,"Журнал",29,NoirHomeStyle.INK,NoirUi.SERIF);
         header.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         header.addView(NoirHomeStyle.icon(context,NoirHomeStyle.Symbol.CLOSE,
                         "Закрыть журнал",this::dismiss),
                 new LinearLayout.LayoutParams(dp(48),dp(48)));
         panel.addView(header,new LinearLayout.LayoutParams(-1,-2));
 
-        TextView subtitle=NoirUi.text(context,"ОБЛОЖКИ  /  ЛИЧНАЯ КАРТОТЕКА",10,
-                NoirHomeStyle.RUST,NoirUi.MEDIUM);
-        NoirUi.tracking(subtitle,.09f);
-        LinearLayout.LayoutParams subSize=new LinearLayout.LayoutParams(-1,-2);
-        subSize.bottomMargin=dp(12);
-        panel.addView(subtitle,subSize);
+        LinearLayout.LayoutParams ruleSize=new LinearLayout.LayoutParams(-1,dp(1));
+        ruleSize.bottomMargin=dp(10);
+        panel.addView(NoirHomeStyle.rule(context),ruleSize);
 
         search=new EditText(context);
         search.setSingleLine(true);
@@ -109,7 +106,7 @@ final class NoirCatalogSheet extends Dialog {
         grid.setVerticalScrollBarEnabled(false);
         grid.setCacheColorHint(Color.TRANSPARENT);
         grid.setBackgroundColor(Color.TRANSPARENT);
-        grid.setSelector(new ColorDrawable(0x18a94f3b));
+        grid.setSelector(new ColorDrawable(0x1834566f));
         grid.setClipToPadding(false);
         grid.setPadding(0,dp(4),0,dp(8));
         grid.setAdapter(adapter);
@@ -227,7 +224,7 @@ final class NoirCatalogSheet extends Dialog {
             LayoutParams titleSize=new LayoutParams(-1,-2);
             titleSize.topMargin=dp(6);
             addView(title,titleSize);
-            marker=NoirUi.text(c,"",10,NoirHomeStyle.RUST,NoirUi.MEDIUM);
+            marker=NoirUi.text(c,"",10,NoirHomeStyle.ACCENT,NoirUi.MEDIUM);
             marker.setGravity(Gravity.CENTER);
             addView(marker,new LayoutParams(-1,-2));
         }
@@ -239,7 +236,7 @@ final class NoirCatalogSheet extends Dialog {
             title.setText(name);
             marker.setText(current?"●  ВЫБРАНА":"");
             setBackgroundDrawable(current?
-                    NoirHomeStyle.panel(getContext(),NoirHomeStyle.SURFACE,NoirHomeStyle.EDGE,9):null);
+                    NoirHomeStyle.panel(getContext(),NoirHomeStyle.HIGHLIGHT,NoirHomeStyle.EDGE,3):null);
             setContentDescription(name+(writer.isEmpty()?"":", "+writer)
                     +(current?", выбрана":", выбрать книгу"));
         }

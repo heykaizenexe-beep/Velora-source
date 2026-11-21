@@ -16,7 +16,7 @@ import android.view.View;
 
 /** Seamless dot-grid notebook paper continuing under the status/navigation bars. */
 public final class NoirDotPaper extends Drawable {
-    static final int PAPER = 0xfffaf8f2;
+    static final int PAPER = VeloraDesign.EDITORIAL_PAPER;
     private final Paint background = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint dots = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final BitmapShader pattern;
@@ -30,7 +30,7 @@ public final class NoirDotPaper extends Drawable {
         int size = Math.max(10, Math.round(20f * density));
         Bitmap tile = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
         Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG);
-        dot.setColor(0x887f786e);
+        dot.setColor(0x666c6356);
         new Canvas(tile).drawCircle(size / 2f, size / 2f, Math.max(.75f, density * .95f), dot);
         pattern = new BitmapShader(tile, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT);
         dots.setShader(pattern);

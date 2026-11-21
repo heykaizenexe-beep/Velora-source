@@ -137,6 +137,8 @@ public final class RichNoteEditorActivity extends Activity implements CrtTheme.L
             colors.put("text",hex(CrtTheme.text()));
             colors.put("muted",hex(CrtTheme.muted()));
             colors.put("accent",hex(CrtTheme.accent()));
+            if(AppTheme.isNoir() || AppTheme.CLASSIC.equals(AppTheme.id()))
+                colors.put("onAccent",hex(CrtTheme.onAccent()));
             colors.put("border",hex(CrtTheme.border()));
             colors.put("pixel",AppTheme.isPixel());
             colors.put("archive",AppTheme.isNoir());

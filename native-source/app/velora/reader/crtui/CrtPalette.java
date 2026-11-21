@@ -3,7 +3,7 @@ package app.velora.reader.crtui;
 /** Immutable CRT colour roles shared by Android Views and Compose. */
 public final class CrtPalette {
     private CrtPalette() {}
-    static final int NOIR_BACKGROUND = NoirDotPaper.PAPER;
+    static final int NOIR_BACKGROUND = VeloraDesign.EDITORIAL_PAPER;
 
     public static final int PRIMARY=0, ON_PRIMARY=1, PRIMARY_CONTAINER=2, ON_PRIMARY_CONTAINER=3,
         INVERSE_PRIMARY=4, SECONDARY=5, ON_SECONDARY=6, SECONDARY_CONTAINER=7,
@@ -51,31 +51,14 @@ public final class CrtPalette {
 
     private static volatile int[] customDark,customLight;
     private static volatile String theme = AppTheme.PIXEL_CAT;
-    private static final int[] CLASSIC_DARK=classicPalette(true),CLASSIC_LIGHT=classicPalette(false);
     private static final int[] JOURNAL_DARK=journalPalette(true), JOURNAL_LIGHT=journalPalette(false);
-    private static final int[] NOIR_PAPER=noirPaperPalette();
+    private static final int[] EDITORIAL_PAPER=editorialPalette();
     private static int paletteRevision;
     public static int revision(){return paletteRevision;}
     static void setClassic(boolean value){setTheme(value ? AppTheme.CLASSIC : AppTheme.PIXEL_CAT);}
     static void setTheme(String value){if(!theme.equals(value)){theme=value;paletteRevision++;}}
-    private static int[] classicPalette(boolean dark){
-        int[] p=(dark?DARK:LIGHT).clone();
-        // Editorial Velora: bookish milk paper, charcoal ink and soft sage.
-        int bg=dark?0xff1f2727:0xfffaf8f2,surface=dark?0xff303b39:0xffffffff;
-        int ink=dark?0xfffaf7f0:0xff232b28,muted=dark?0xffb9c5bd:0xff6c7770;
-        int accent=dark?0xffa4d7c7:0xff477c70,border=dark?0xff4e5653:0xffdedfd7;
-        p[BACKGROUND]=p[SURFACE_DIM]=bg;p[SURFACE]=p[SURFACE_CONTAINER]=surface;
-        p[SURFACE_VARIANT]=p[SURFACE_CONTAINER_HIGH]=p[SURFACE_CONTAINER_HIGHEST]=dark?0xff3a4545:0xffe5eee9;
-        p[SURFACE_BRIGHT]=p[SURFACE_CONTAINER_LOW]=p[SURFACE_CONTAINER_LOWEST]=surface;
-        p[ON_BACKGROUND]=p[ON_SURFACE]=ink;p[ON_SURFACE_VARIANT]=muted;
-        p[PRIMARY]=p[SECONDARY]=p[TERTIARY]=p[SURFACE_TINT]=accent;
-        p[ON_PRIMARY]=p[ON_SECONDARY]=p[ON_TERTIARY]=dark?0xff1f2727:0xffffffff;
-        p[PRIMARY_CONTAINER]=p[SECONDARY_CONTAINER]=p[TERTIARY_CONTAINER]=CrtColorMath.mix(bg,accent,.18f);
-        p[ON_PRIMARY_CONTAINER]=p[ON_SECONDARY_CONTAINER]=p[ON_TERTIARY_CONTAINER]=ink;
-        p[BORDER]=p[OUTLINE]=p[OUTLINE_VARIANT]=border;p[PRESSED]=CrtColorMath.mix(bg,accent,.16f);return p;
-    }
     private static int[] journalPalette(boolean dark) {
-        int[] colors = (dark ? CLASSIC_DARK : CLASSIC_LIGHT).clone();
+        int[] colors = (dark ? DARK : LIGHT).clone();
         int background = dark ? 0xff262626 : 0xffededed;
         int surface = dark ? 0xff303030 : 0xfff7f7f7;
         int raised = dark ? 0xff3d3d3d : 0xffdedede;
@@ -102,24 +85,25 @@ public final class CrtPalette {
         colors[PRESSED] = CrtColorMath.mix(surface, accent, .16f);
         return colors;
     }
-    /** Cartoteka is a light printed page independent of system night-mode. */
-    private static int[] noirPaperPalette() {
+    /** Velora and Cartoteka use the same warm paper in day and night modes. */
+    private static int[] editorialPalette() {
         int[] p = JOURNAL_LIGHT.clone();
-        int paper = NOIR_BACKGROUND, surface = 0xfffaf6ed, ink = 0xff302620;
-        int muted = 0xff695b4f, rust = 0xffa94f3b, line = 0xffc9bdb0;
-        p[BACKGROUND] = p[SURFACE_DIM] = p[SURFACE_CONTAINER_LOWEST] = paper;
+        int surface = VeloraDesign.EDITORIAL_SURFACE, ink = VeloraDesign.EDITORIAL_INK;
+        int muted = VeloraDesign.EDITORIAL_MUTED, accent = VeloraDesign.EDITORIAL_ACCENT;
+        int line = VeloraDesign.EDITORIAL_LINE, tint = VeloraDesign.EDITORIAL_TINT;
+        p[BACKGROUND] = p[SURFACE_DIM] = p[SURFACE_CONTAINER_LOWEST] = VeloraDesign.EDITORIAL_PAPER;
         p[SURFACE] = p[SURFACE_CONTAINER] = p[SURFACE_CONTAINER_LOW] = surface;
-        p[SURFACE_VARIANT] = p[SURFACE_CONTAINER_HIGH] = p[SURFACE_CONTAINER_HIGHEST] = 0xffe8dfd2;
+        p[SURFACE_VARIANT] = p[SURFACE_CONTAINER_HIGH] = p[SURFACE_CONTAINER_HIGHEST] = tint;
         p[SURFACE_BRIGHT] = surface;
         p[ON_BACKGROUND] = p[ON_SURFACE] = ink;
         p[ON_SURFACE_VARIANT] = muted;
-        p[PRIMARY] = p[SECONDARY] = p[TERTIARY] = p[SURFACE_TINT] = rust;
+        p[PRIMARY] = p[SECONDARY] = p[TERTIARY] = p[SURFACE_TINT] = accent;
         p[ON_PRIMARY] = p[ON_SECONDARY] = p[ON_TERTIARY] = 0xffffffff;
-        p[PRIMARY_CONTAINER] = p[SECONDARY_CONTAINER] = p[TERTIARY_CONTAINER] = 0xfff0ded4;
+        p[PRIMARY_CONTAINER] = p[SECONDARY_CONTAINER] = p[TERTIARY_CONTAINER] = tint;
         p[ON_PRIMARY_CONTAINER] = p[ON_SECONDARY_CONTAINER] = p[ON_TERTIARY_CONTAINER] = ink;
         p[INVERSE_SURFACE] = ink; p[INVERSE_ON_SURFACE] = surface;
         p[BORDER] = p[OUTLINE] = p[OUTLINE_VARIANT] = line;
-        p[PRESSED] = 0xffe8dfd2;
+        p[PRESSED] = tint;
         return p;
     }
     static void setAccentOverride(int color){
@@ -141,11 +125,11 @@ public final class CrtPalette {
     public static int color(boolean dark,int role) {
         if(role<0||role>=DARK.length)throw new IllegalArgumentException("Unknown CRT colour role");
         String selected = theme;
-        if (AppTheme.NOIR.equals(selected)) return NOIR_PAPER[role];
+        if (AppTheme.NOIR.equals(selected)) return EDITORIAL_PAPER[role];
         if (AppTheme.JOURNAL.equals(selected)) return (dark ? JOURNAL_DARK : JOURNAL_LIGHT)[role];
         // Editorial Velora intentionally opens as warm paper even on a phone
         // configured for dark mode; reader paper remains independently selected.
-        if (AppTheme.CLASSIC.equals(selected)) return CLASSIC_LIGHT[role];
+        if (AppTheme.CLASSIC.equals(selected)) return EDITORIAL_PAPER[role];
         int[] custom=dark?customDark:customLight;
         return (custom!=null?custom:dark?DARK:LIGHT)[role];
     }

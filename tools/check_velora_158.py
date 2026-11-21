@@ -15,10 +15,15 @@ emulator=(root/"tools/android_emulator_smoke.py").read_text(encoding="utf-8")
 workflow=(root/".github/workflows/velora-emulator.yml").read_text(encoding="utf-8")
 checks={
  "dedicated signature home": 'new EditorialHomeView(' in routing and 'AppTheme.CLASSIC.equals(AppTheme.id())' in routing,
- "editorial covers use real library model": 'home.openShownBook(book)' in home and 'CoverLoader.get(getContext())' in home,
- "continue reading and book collection": 'continueReading();' in home and 'shelf(items);' in home,
+ "editorial covers use real library model": 'home.openShownBook(book)' in home
+     and 'new ShelfCoverView(context, book)' in home
+     and 'CoverLoader.get(getContext())' in read("ShelfCoverView.java"),
+ "continue reading and book collection": '"Продолжить чтение  ›"' in home and 'updateShelves();' in home,
  "single bottom navbar retained": 'renderNavigation();' not in home and 'existing Compose bottom navigation' in home,
- "distinct pastel classic palette": "0xfffaf8f2" in palette and "0xff477c70" in palette,
+ "shared paper palette for the main theme and Cartoteka":
+     "VeloraDesign.EDITORIAL_PAPER" in palette and "VeloraDesign.EDITORIAL_ACCENT" in palette
+     and "if (AppTheme.NOIR.equals(selected)) return EDITORIAL_PAPER[role];" in palette
+     and "if (AppTheme.CLASSIC.equals(selected)) return EDITORIAL_PAPER[role];" in palette,
  "visual theme chips": 'swatches.addView(chip' in themes and 'Velora · Основная' in themes,
  "edge grace does not affect middle selection": 'edgeGrab ? Math.max(longPressTimeout, EDGE_HOLD_GRACE_MS)' in gesture,
  "backward snapshot precedes extra lookahead": 'completed[1] && completed[0]' in preview,

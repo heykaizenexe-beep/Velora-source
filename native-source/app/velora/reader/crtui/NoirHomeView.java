@@ -74,26 +74,19 @@ final class NoirHomeView extends LinearLayout {
         page.setClipToPadding(false);
         scroll.addView(page, new ScrollView.LayoutParams(-1, -2));
 
-        // Editorial masthead: traditional newspaper hierarchy above the existing carousel.
         LinearLayout imprint = new LinearLayout(c);
         imprint.setGravity(Gravity.CENTER_VERTICAL);
-        TextView imprintLeft = NoirUi.text(c, "VELORA  /  АРХИВ", 9,
-                NoirHomeStyle.RUST, NoirUi.MEDIUM);
-        NoirUi.tracking(imprintLeft, .12f);
-        imprint.addView(imprintLeft, new LayoutParams(0, -2, 1f));
-        TextView imprintRight = NoirUi.text(c, "EST. 2026  ·  VOL. 01", 9,
-                NoirHomeStyle.INK_MUTED, NoirUi.MEDIUM);
-        NoirUi.tracking(imprintRight, .07f);
-        imprint.addView(imprintRight, new LayoutParams(-2, -2));
-        LayoutParams imprintSize = new LayoutParams(-1, dp(19));
-        page.addView(imprint, imprintSize);
+        imprint.addView(new BookplateView(c), new LayoutParams(dp(34), dp(35)));
+        TextView wordmark = NoirUi.text(c, "VELORA", 13, NoirHomeStyle.ACCENT, NoirUi.SERIF);
+        NoirUi.tracking(wordmark, .18f);
+        wordmark.setPadding(dp(5), 0, 0, 0);
+        imprint.addView(wordmark, new LayoutParams(0, -2, 1f));
+        page.addView(imprint, new LayoutParams(-1, -2));
 
         LinearLayout toolbar = new LinearLayout(c);
         toolbar.setGravity(Gravity.CENTER_VERTICAL);
         toolbar.setMinimumHeight(dp(52));
-        sectionLabel = NoirUi.text(c, "Картотека", 24, NoirHomeStyle.INK, NoirUi.HEADLINE);
-        sectionLabel.setAllCaps(true);
-        NoirUi.tracking(sectionLabel, -.045f);
+        sectionLabel = NoirUi.text(c, "Картотека", 27, NoirHomeStyle.INK, NoirUi.SERIF);
         sectionLabel.setGravity(Gravity.CENTER_VERTICAL);
         sectionLabel.setMaxLines(2);
         sectionLabel.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -105,17 +98,9 @@ final class NoirHomeView extends LinearLayout {
         toolbarAction(NoirHomeStyle.Symbol.MENU, "Меню", this::openMenu);
         toolbar.addView(toolbarActions, new LayoutParams(-2, -2));
         page.addView(toolbar, new LayoutParams(-1, -2));
-        TextView deckCaption = NoirUi.text(c, "ЛИЧНАЯ КОЛЛЕКЦИЯ  /  КНИГИ И ИСТОРИИ",
-                9, NoirHomeStyle.INK_MUTED, NoirUi.MEDIUM);
-        NoirUi.tracking(deckCaption, .11f);
-        LayoutParams deckCaptionSize = new LayoutParams(-1, -2);
-        deckCaptionSize.bottomMargin = dp(9);
-        page.addView(deckCaption, deckCaptionSize);
-        View mastheadRule = new View(c);
-        mastheadRule.setBackgroundColor(NoirHomeStyle.INK);
         LayoutParams ruleSize = new LayoutParams(-1, dp(1));
-        ruleSize.bottomMargin = dp(13);
-        page.addView(mastheadRule, ruleSize);
+        ruleSize.bottomMargin = dp(10);
+        page.addView(NoirHomeStyle.rule(c), ruleSize);
 
         query = new EditText(c);
         query.setTypeface(NoirUi.themedFont(c, NoirUi.SANS));
@@ -147,8 +132,6 @@ final class NoirHomeView extends LinearLayout {
                 update();
             });
             tab.setTextSize(12);
-            tab.setAllCaps(true);
-            NoirUi.tracking(tab, .055f);
             tab.setMinHeight(dp(VeloraDesign.TOUCH_TARGET_DP));
             tab.setPadding(dp(4), dp(3), dp(4), dp(3));
             filters[value.ordinal()] = tab;
@@ -206,20 +189,17 @@ final class NoirHomeView extends LinearLayout {
         content.addView(empty, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL));
         page.addView(content, new LayoutParams(-1, -2, 1f));
         library = NoirUi.column(c);
-        View line = new View(c);
-        line.setBackgroundColor(NoirHomeStyle.EDGE);
-        library.addView(line, new LayoutParams(-1, dp(1)));
         LinearLayout entry = new LinearLayout(c);
         entry.setBaselineAligned(false);
         entry.setGravity(Gravity.CENTER_VERTICAL);
         entry.setPadding(dp(6), dp(8), dp(6), dp(8));
         entry.setMinimumHeight(dp(52));
         entry.setBackgroundDrawable(NoirHomeStyle.control(c,
-                NoirHomeStyle.SURFACE, NoirHomeStyle.HIGHLIGHT, NoirHomeStyle.EDGE, 7));
+                NoirHomeStyle.SURFACE, NoirHomeStyle.HIGHLIGHT, NoirHomeStyle.EDGE, 3));
         entry.setOnClickListener(v -> openCatalog());
         entry.setFocusable(true);
-        TextView name = NoirUi.text(c, "Журнал обложек", 14, NoirHomeStyle.INK, NoirUi.MEDIUM);
-        Drawable booksIcon = NoirHomeStyle.symbol(c, NoirHomeStyle.Symbol.LIBRARY, NoirHomeStyle.INK_MUTED);
+        TextView name = NoirUi.text(c, "Журнал обложек", 17, NoirHomeStyle.INK, NoirUi.SERIF);
+        Drawable booksIcon = NoirHomeStyle.symbol(c, NoirHomeStyle.Symbol.LIBRARY, NoirHomeStyle.ACCENT);
         name.setCompoundDrawablesWithIntrinsicBounds(booksIcon, null, null, null);
         name.setCompoundDrawablePadding(dp(9));
         entry.addView(name, new LayoutParams(0, -2, 1f));
@@ -383,11 +363,10 @@ final class NoirHomeView extends LinearLayout {
             boolean active = value == filter;
             TextView tab = filters[value.ordinal()];
             tab.setSelected(active);
-            tab.setTextColor(active ? 0xffffffff : NoirHomeStyle.INK_MUTED);
+            tab.setTextColor(active ? NoirHomeStyle.INK : NoirHomeStyle.INK_MUTED);
             tab.setBackgroundDrawable(NoirHomeStyle.control(getContext(),
-                    active ? NoirHomeStyle.RUST : NoirHomeStyle.SURFACE,
-                    active ? NoirHomeStyle.RUST_DARK : NoirHomeStyle.HIGHLIGHT,
-                    active ? 0 : NoirHomeStyle.EDGE, 20));
+                    active ? VeloraDesign.EDITORIAL_GOLD : NoirHomeStyle.SURFACE,
+                    NoirHomeStyle.HIGHLIGHT, NoirHomeStyle.EDGE, 3));
         }
     }
 
@@ -599,8 +578,8 @@ final class NoirHomeView extends LinearLayout {
         link.setSelected(active);
         link.setTextColor(active ? 0xffffffff : NoirHomeStyle.INK);
         link.setBackgroundDrawable(NoirHomeStyle.control(getContext(),
-                active ? NoirHomeStyle.RUST : Color.TRANSPARENT,
-                active ? NoirHomeStyle.RUST_DARK : NoirHomeStyle.HIGHLIGHT,
+                active ? NoirHomeStyle.ACCENT : Color.TRANSPARENT,
+                active ? NoirHomeStyle.ACCENT_DARK : NoirHomeStyle.HIGHLIGHT,
                 active ? 0 : NoirHomeStyle.EDGE, 8));
         panel.addView(link, new LayoutParams(-1, -2));
     }

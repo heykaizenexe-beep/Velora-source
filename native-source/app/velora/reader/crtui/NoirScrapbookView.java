@@ -292,7 +292,7 @@ final class NoirScrapbookView extends FrameLayout {
                 if (kind.equals("title")) {
                     styleText(styled, firstLine + 1, styled.length(), .59f, 0xff665e56, "sans-serif");
                 } else if (kind.equals("progress")) {
-                    styleText(styled, 0, firstLine, 2.50f, NoirUi.WINE, "serif");
+                    styleText(styled, 0, firstLine, 2.50f, NoirUi.ACCENT, "serif");
                     styled.setSpan(new android.text.style.ForegroundColorSpan(0xff665e56),
                             firstLine + 1, styled.length(), 0);
                 } else if (kind.equals("description") || kind.equals("note") || kind.equals("review")) {
@@ -345,7 +345,7 @@ final class NoirScrapbookView extends FrameLayout {
         content.addView(track, size);
         View done = new View(host);
         android.graphics.drawable.ClipDrawable fill = new android.graphics.drawable.ClipDrawable(
-                new android.graphics.drawable.ColorDrawable(NoirUi.WINE), Gravity.LEFT,
+                new android.graphics.drawable.ColorDrawable(NoirUi.ACCENT), Gravity.LEFT,
                 android.graphics.drawable.ClipDrawable.HORIZONTAL);
         done.setBackgroundDrawable(fill);
         fill.setLevel(percent * 100);

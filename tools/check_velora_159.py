@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Source regression gate for reference-accurate Editorial and real cover swipe decks."""
+"""Source regression gate for the main bookshelf and the real-cover swipe deck."""
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 path=root/"native-source/app/velora/reader/crtui"
@@ -12,11 +12,12 @@ theme=read("AppTheme.java")
 routing=read("HomePresentation.java")
 checks={
  "only Classic routes to new main screen": 'AppTheme.CLASSIC.equals(AppTheme.id())' in routing and 'new EditorialHomeView(' in routing,
- "mint masthead and pastel stripe": 'MINT=0xffb7dfdb' in home and 'stripes.addView(band' in home,
- "headline includes the yellow circle": '"Твои истории"' in home and 'SUN=0xfff8d971' in home,
+ "bookshelves with a shared bookplate and ruled rows":
+     '"Книжные полки"' in home and 'new BookplateView(context)' in home
+     and 'NoirHomeStyle.rule(context)' in home and 'shelfWidth / dp(96)' in home,
  "one shared existing bottom navigation": 'existing Compose bottom navigation' in home and 'renderNavigation' not in home,
- "menu invokes existing home callbacks": 'PopupMenu popup=' in home and 'home.library' in home,
- "real library selection flows into deck": 'deck.bind(items,selectedId)' in home and 'home.openShownBook(book)' in home,
+ "menu invokes existing home callbacks": 'PopupMenu popup = ' in home and 'home.library' in home,
+ "real library selection flows into deck": 'deck.bind(items, selectedId)' in home and 'home.openShownBook(book)' in home,
  "save active book by ID": '"selected_book_id"' in home and 'state.edit().putLong' in home,
  "active real cover uses existing LRU": 'CoverLoader.get(getContext())' in deck and 'requestCovers()' in deck,
  "bounded preload window": 'index-2' in deck and 'index+3' in deck,
@@ -29,4 +30,4 @@ checks={
  "pure swipe math rejects short flick": 'Math.abs(dx) >= Math.max(16f * density' in motion,
 }
 for name,ok in checks.items():print(("PASS" if ok else "FAIL")+": "+name)
-if not all(checks.values()):raise SystemExit("Fables-style swipe regression contract failed")
+if not all(checks.values()):raise SystemExit("Bookshelf and swipe regression contract failed")

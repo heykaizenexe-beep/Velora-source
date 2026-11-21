@@ -60,12 +60,14 @@ public final class ThemeSettingsActivity extends Activity implements CrtTheme.Li
             LinearLayout swatches=new LinearLayout(ThemeSettingsActivity.this);
             swatches.setOrientation(LinearLayout.HORIZONTAL);
             int[] colors=AppTheme.CLASSIC.equals(id)
-                    ? new int[]{0xfffaf8f2,0xffc5dcd1,0xfff5dfcf,0xffe6def1,0xff232b28}
+                    ? new int[]{VeloraDesign.EDITORIAL_PAPER, VeloraDesign.EDITORIAL_SURFACE, VeloraDesign.EDITORIAL_GOLD,
+                            VeloraDesign.EDITORIAL_ACCENT, VeloraDesign.EDITORIAL_INK}
                     : AppTheme.PIXEL_CAT.equals(id)
                     ? new int[]{0xff0e160f,0xffc5df8b,0xff273a28,0xffe1e8d7,0xff18220d}
                     : AppTheme.JOURNAL.equals(id)
                     ? new int[]{0xffededed,0xffdedede,0xfff7f7f7,0xff454545,0xff262626}
-                    : new int[]{NoirDotPaper.PAPER,0xfffaf6ed,0xffe8dfd2,0xffa94f3b,0xff302620};
+                    : new int[]{NoirDotPaper.PAPER, VeloraDesign.EDITORIAL_SURFACE, VeloraDesign.EDITORIAL_TINT,
+                            VeloraDesign.EDITORIAL_ACCENT, VeloraDesign.EDITORIAL_INK};
             for(int color:colors){
                 View chip=new View(ThemeSettingsActivity.this);
                 chip.setBackgroundDrawable(shape(color,0xffcbc4bb,1));
@@ -121,7 +123,7 @@ public final class ThemeSettingsActivity extends Activity implements CrtTheme.Li
         title=label("Темы",26);body.addView(title,new LinearLayout.LayoutParams(-1,-2));space(6);
         help=label("Оформление приложения. Параметры книги — в читалке.",13);
         body.addView(help,new LinearLayout.LayoutParams(-1,-2));space(12);
-        classic=new ThemeCard(AppTheme.CLASSIC,"Velora · Основная","Книжный минимализм, пастельные акценты и большие обложки.");space(10);
+        classic=new ThemeCard(AppTheme.CLASSIC,"Velora · Основная","Тёплая бумага, книжные полки и синие чернила.");space(10);
         pixel=new ThemeCard(AppTheme.PIXEL_CAT,"Пиксельный кот","Пиксельный шрифт, котик и ЭЛТ-эффект.");
         space(10);
         journal=new ThemeCard(AppTheme.JOURNAL,"Журнал","Одна книга на экране. Листай вверх и вниз на телефоне, влево и вправо на планшете.");

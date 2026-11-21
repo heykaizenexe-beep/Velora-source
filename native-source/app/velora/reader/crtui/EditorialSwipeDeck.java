@@ -13,7 +13,6 @@ import android.graphics.Path;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.os.Parcelable;
 import android.text.TextUtils;
@@ -44,8 +43,8 @@ final class EditorialSwipeDeck extends View {
         void actions(Book book);
     }
 
-    private static final int[] PASTELS={
-            0xffaee0dc,0xffe7b8bb,0xfff9dc89,0xffc7dfc9,0xffd8d1ed
+    private static final int[] CLOTH_COLORS = {
+            VeloraDesign.EDITORIAL_ACCENT, 0xff755344, 0xff4b5d4e
     };
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF rect = new RectF();
@@ -185,64 +184,51 @@ final class EditorialSwipeDeck extends View {
 
     @Override protected void onMeasure(int wSpec,int hSpec){
         int w=MeasureSpec.getSize(wSpec);
-        float cw=Math.min(w*.79f,dp(340));
-        float ch=Math.min(cw*1.42f,dp(475));
-        int desired=(int)Math.ceil(ch+dp(30));
+        int desired = (int)Math.ceil(coverWidth(w) * 1.46f + dp(34));
         setMeasuredDimension(resolveSize(w,wSpec),resolveSize(desired,hSpec));
     }
 
     @Override protected void onSizeChanged(int w,int h,int oldw,int oldh){
         super.onSizeChanged(w,h,oldw,oldh);
         width=w;height=h;
-        bookWidth=Math.min(width*.79f,dp(340));
-        bookHeight=Math.min(bookWidth*1.42f,dp(475));
-        activeTop=Math.max(dp(12), (height-bookHeight)*.42f);
+        bookWidth = coverWidth(w);
+        bookHeight = bookWidth * 1.46f;
+        activeTop = (height - bookHeight) / 2f;
     }
 
     private float left(){return (width-bookWidth)*.5f;}
     private float ease(){return EditorialSwipeMotion.reveal(offset,bookWidth);}
     private float clamp(float n,float from,float to){return EditorialSwipeMotion.clamp(n,from,to);}
-    private int pastel(int position){return PASTELS[Math.floorMod(position, PASTELS.length)];}
+    private float coverWidth(int available) { return Math.min(available * .48f, dp(156)); }
 
     @Override protected void onDraw(Canvas canvas){
         super.onDraw(canvas);
-        if(books.isEmpty()) {
-            drawEmpty(canvas);
-            return;
-        }
+        if (books.isEmpty()) return;
+        ink.setColor(VeloraDesign.EDITORIAL_TINT);
+        canvas.drawRect(0, height * .17f, width, height * .83f, ink);
+        ink.setColor(VeloraDesign.EDITORIAL_GOLD);
+        canvas.drawRect(0, height * .17f, width * .23f, height * .83f, ink);
         float reveal=ease();
         int side=offset>0? -1:1;
         // Background card is the next real book, not a decorative duplicate.
         int other=index+side;
         if(other>=0 && other<books.size()){
             float shift=EditorialSwipeMotion.neighborShift(offset,bookWidth);
-            drawCard(canvas,other,left()+shift*side,activeTop, .93f+reveal*.07f,0f,1f,false);
+            drawCard(canvas,other,left()+shift*side,activeTop, .93f+reveal*.07f,0f,1f);
         }
         // Show the opposite cover as a small peek where available, too.
         int opposite=index-side;
         if(opposite>=0 && opposite<books.size()){
             float out=bookWidth*.94f+Math.max(0f,offset*-side)*.04f;
-            drawCard(canvas,opposite,left()-out*side,activeTop,.89f,0f,.90f,false);
+            drawCard(canvas,opposite,left()-out*side,activeTop,.89f,0f,.90f);
         }
         drawCard(canvas,index,left()+offset,activeTop,1f,
                 EditorialSwipeMotion.tilt(offset,bookWidth),
-                1f-clamp(Math.max(0f,Math.abs(offset)-bookWidth*.62f)/(bookWidth*.6f),0f,.20f),true);
-    }
-
-    private void drawEmpty(Canvas canvas){
-        float cx=width*.5f,cy=height*.48f;
-        ink.setColor(0xfff5de9a);
-        canvas.drawCircle(cx,cy-dp(25),dp(55),ink);
-        ink.setColor(0xff252525);
-        ink.setTextAlign(Paint.Align.CENTER);
-        ink.setTypeface(Typeface.create("serif",Typeface.NORMAL));
-        ink.setTextSize(dp(20));
-        canvas.drawText("Здесь появятся твои книги",cx,cy+dp(60),ink);
-        ink.setTextAlign(Paint.Align.LEFT);
+                1f-clamp(Math.max(0f,Math.abs(offset)-bookWidth*.62f)/(bookWidth*.6f),0f,.20f));
     }
 
     private void drawCard(Canvas canvas,int position,float x,float y,float scale,float angle,
-            float alpha,boolean top){
+            float alpha){
         if(position<0||position>=books.size())return;
         Book book=books.get(position);
         int save=canvas.save();
@@ -253,21 +239,18 @@ final class EditorialSwipeDeck extends View {
         canvas.saveLayerAlpha(-dp(30),-dp(32),bookWidth+dp(28),bookHeight+dp(30),
                 Math.round(clamp(alpha,0f,1f)*255),Canvas.ALL_SAVE_FLAG);
 
-        // Reference-style offset pastel slab under each physical cover.
-        rect.set(-dp(12),dp(12),bookWidth+dp(10),bookHeight+dp(11));
-        ink.setShader(null);ink.setStyle(Paint.Style.FILL);
-        ink.setColor(pastel(position));
-        canvas.drawRoundRect(rect,dp(26),dp(26),ink);
-        rect.set(dp(4),dp(9),bookWidth+dp(5),bookHeight+dp(15));
-        ink.setColor(0x24000000);
-        canvas.drawRoundRect(rect,dp(18),dp(18),ink);
-
-        // Separate matte, rounded silhouette. Covers are predecoded and reused.
-        rect.set(0f,0f,bookWidth,bookHeight);
-        ink.setColor(0xffd9e9db);
-        canvas.drawRoundRect(rect,dp(16),dp(16),ink);
+        // Visible paper edge under the jacket.
+        rect.set(dp(3), dp(3), bookWidth + dp(8), bookHeight + dp(6));
+        ink.setShader(null);
+        ink.setStyle(Paint.Style.FILL);
+        ink.setColor(0x282d2b29);
+        canvas.drawRoundRect(rect, dp(3), dp(3), ink);
+        rect.set(dp(2), dp(1), bookWidth + dp(5), bookHeight + dp(3));
+        ink.setColor(VeloraDesign.EDITORIAL_PAPER);
+        canvas.drawRoundRect(rect, dp(2), dp(2), ink);
+        rect.set(0f, 0f, bookWidth, bookHeight);
         rounded.reset();
-        rounded.addRoundRect(rect,dp(16),dp(16),Path.Direction.CW);
+        rounded.addRoundRect(rect, dp(2), dp(2), Path.Direction.CW);
         int cut=canvas.save();
         canvas.clipPath(rounded);
         CoverSlot slot=covers.get(position);
@@ -279,7 +262,7 @@ final class EditorialSwipeDeck extends View {
         ink.setColor(0x20000000);
         ink.setStyle(Paint.Style.STROKE);
         ink.setStrokeWidth(dp(.8f));
-        canvas.drawRoundRect(rect,dp(16),dp(16),ink);
+        canvas.drawRoundRect(rect,dp(2),dp(2),ink);
         ink.setStyle(Paint.Style.FILL);
         canvas.restore();
         canvas.restoreToCount(save);
@@ -305,15 +288,20 @@ final class EditorialSwipeDeck extends View {
 
     private void drawPlaceholder(Canvas canvas,Book book,int position){
         ink.setShader(new LinearGradient(0f,0f,bookWidth,bookHeight,
-                new int[]{pastel(position),0xff708b83,0xff294e48},
+                new int[]{CLOTH_COLORS[position % CLOTH_COLORS.length], 0xff292d30},
                 null,Shader.TileMode.CLAMP));
         canvas.drawRect(0,0,bookWidth,bookHeight,ink);
         ink.setShader(null);
-        ink.setColor(0x55ffffff);
-        canvas.drawCircle(bookWidth*.82f,bookHeight*.2f,bookWidth*.3f,ink);
-        ink.setColor(0xfffdf7ee);
-        ink.setTypeface(Typeface.create("serif",Typeface.NORMAL));
-        ink.setTextSize(Math.min(dp(27),bookWidth*.09f));
+        ink.setColor(VeloraDesign.EDITORIAL_GOLD);
+        float border = bookWidth * .09f;
+        ink.setStyle(Paint.Style.STROKE);
+        ink.setStrokeWidth(dp(1));
+        canvas.drawRect(border, border, bookWidth - border, bookHeight - border, ink);
+        ink.setStyle(Paint.Style.FILL);
+        canvas.drawLine(bookWidth * .38f, bookHeight * .31f, bookWidth * .62f, bookHeight * .31f, ink);
+        ink.setColor(VeloraDesign.EDITORIAL_SURFACE);
+        ink.setTypeface(NoirUi.SERIF);
+        ink.setTextSize(Math.min(dp(18),bookWidth*.13f));
         ink.setTextAlign(Paint.Align.CENTER);
         String name=title(book);
         int start=0, line=0;
@@ -326,7 +314,7 @@ final class EditorialSwipeDeck extends View {
                 if(space>start+2)last=space;
             }
             canvas.drawText(name.substring(start,last).trim(),bookWidth*.5f,
-                    bookHeight*.51f+line*dp(29),ink);
+                    bookHeight * .45f + line * ink.getFontSpacing(),ink);
             start=last;
             while(start<name.length()&&name.charAt(start)==' ')start++;
             line++;

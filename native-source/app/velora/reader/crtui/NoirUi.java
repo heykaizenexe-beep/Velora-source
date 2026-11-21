@@ -13,12 +13,12 @@ import java.util.Date;
 import java.util.Locale;
 
 final class NoirUi {
-    // Newspaper edition: warm paper, carbon ink and one restrained oxidised-red accent.
+    // Warm paper, graphite lettering and blue ink.
     static final int BACKGROUND = CrtPalette.NOIR_BACKGROUND;
     static final int PANEL = VeloraDesign.EDITORIAL_SURFACE, ACCENT = VeloraDesign.EDITORIAL_ACCENT;
     static final int WHITE = VeloraDesign.EDITORIAL_INK, DIM = VeloraDesign.EDITORIAL_MUTED;
     static final int INK = VeloraDesign.EDITORIAL_INK, PAPER = VeloraDesign.EDITORIAL_SURFACE;
-    static final int BLUE = 0xff736851, WINE = VeloraDesign.EDITORIAL_ACCENT;
+    static final int BLUE = VeloraDesign.EDITORIAL_ACCENT;
     static final Typeface SANS = VeloraDesign.BODY;
     static final Typeface MEDIUM = VeloraDesign.ACTION;
     static final Typeface SERIF = VeloraDesign.READING_DECORATIVE;
@@ -63,7 +63,7 @@ final class NoirUi {
         view.setGravity(Gravity.CENTER);
         VeloraDesign.touchTarget(view);
         view.setPadding(dp(c, 12), 0, dp(c, 12), 0);
-        view.setBackgroundDrawable(state(PANEL, 0xffeae0d5, VeloraDesign.CONTROL_CORNER_DP, c));
+        view.setBackgroundDrawable(state(PANEL, VeloraDesign.EDITORIAL_TINT, VeloraDesign.CONTROL_CORNER_DP, c));
         view.setOnClickListener(v -> action.run());
         return view;
     }

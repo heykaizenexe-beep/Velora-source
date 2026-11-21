@@ -39,26 +39,15 @@ final class NoirBookTicket extends LinearLayout {
         touchSlop = ViewConfiguration.get(c).getScaledTouchSlop();
         setPadding(dp(12), dp(10), dp(12), dp(10));
         setBackgroundDrawable(NoirHomeStyle.panel(c,
-                NoirHomeStyle.SURFACE, NoirHomeStyle.EDGE, 8));
+                NoirHomeStyle.SURFACE, NoirHomeStyle.EDGE, 3));
 
-        // The book remains centered above; only its information card becomes a news brief.
-        LinearLayout edition = new LinearLayout(c);
-        edition.setGravity(Gravity.CENTER_VERTICAL);
-        TextView eyebrow = NoirUi.text(c, "ИЗ ЛИЧНОГО АРХИВА", 9,
-                NoirHomeStyle.RUST, NoirUi.MEDIUM);
-        NoirUi.tracking(eyebrow, .12f);
-        edition.addView(eyebrow, new LayoutParams(0, -2, 1f));
-        volume = NoirUi.text(c, "BOOK / 01", 9,
-                NoirHomeStyle.INK_MUTED, NoirUi.MEDIUM);
-        NoirUi.tracking(volume, .06f);
-        edition.addView(volume, new LayoutParams(-2, -2));
-        addView(edition, new LayoutParams(-1, -2));
-        View rule = new View(c);
-        rule.setBackgroundColor(NoirHomeStyle.EDGE);
+        volume = NoirUi.text(c, "", 11, NoirHomeStyle.ACCENT, NoirUi.MEDIUM);
+        volume.setGravity(Gravity.RIGHT);
+        addView(volume, new LayoutParams(-1, -2));
         LayoutParams lineSize = new LayoutParams(-1, dp(1));
-        lineSize.topMargin = dp(7);
-        lineSize.bottomMargin = dp(5);
-        addView(rule, lineSize);
+        lineSize.topMargin = dp(5);
+        lineSize.bottomMargin = dp(6);
+        addView(NoirHomeStyle.rule(c), lineSize);
 
         LinearLayout caption = new LinearLayout(c);
         caption.setGravity(Gravity.CENTER_VERTICAL);
@@ -67,7 +56,7 @@ final class NoirBookTicket extends LinearLayout {
         caption.addView(previous, new LayoutParams(dp(46), dp(46)));
         LinearLayout metadata = NoirUi.column(c);
         metadata.setPadding(dp(6), 0, dp(6), 0);
-        title = NoirUi.text(c, "", 20, NoirHomeStyle.INK, NoirUi.HEADLINE);
+        title = NoirUi.text(c, "", 22, NoirHomeStyle.INK, NoirUi.SERIF);
         title.setGravity(Gravity.CENTER);
         title.setMaxLines(2);
         title.setEllipsize(TextUtils.TruncateAt.END);
@@ -102,7 +91,7 @@ final class NoirBookTicket extends LinearLayout {
         read = action(c, "Читать", 0xffffffff, reader);
         read.setPadding(dp(17), dp(5), dp(17), dp(5));
         read.setBackgroundDrawable(NoirHomeStyle.control(c,
-                NoirHomeStyle.INK, NoirHomeStyle.RUST_DARK, 0, 8));
+                NoirHomeStyle.ACCENT, NoirHomeStyle.ACCENT_DARK, 0, 3));
         actions.addView(read, new LayoutParams(-2, -2));
         TextView diary = action(c, "Дневник", NoirHomeStyle.INK, journal);
         LayoutParams diarySize = new LayoutParams(-2, -2);
@@ -267,7 +256,7 @@ final class NoirBookTicket extends LinearLayout {
             canvas.drawRoundRect(bounds, height / 2f, height / 2f, paint);
             if (progress > 0f) {
                 bounds.right = getWidth() * progress;
-                paint.setColor(NoirHomeStyle.RUST);
+                paint.setColor(NoirHomeStyle.ACCENT);
                 canvas.drawRoundRect(bounds, height / 2f, height / 2f, paint);
             }
         }

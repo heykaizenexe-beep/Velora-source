@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Protect the universal Cartoteka dots and isolate wooden shelves from Pixel Cat."""
 from pathlib import Path
-from re import search
 root=Path(__file__).resolve().parents[1]
 source=root/"native-source/app/velora/reader/crtui"
 read=lambda name:(source/name).read_text(encoding="utf-8")
@@ -30,15 +29,14 @@ checks={
  "Reading pages remain separate":'if (!AppTheme.isNoir() || ReaderStatus.isReader(activity)) return;' in dots,
  "Native shelves use walnut wood and fine grain":'new LinearGradient(0,0,0,h' in shelves and '0xffaa8062' in shelves and 'for(int n=0;n<3;n++)' in shelves,
  "Native pixel shelf is unaffected":'p.setColor(color(GREEN));c.drawRect' in shelves,
- "Native shelf previews use nonpixel serif type":'archive?Typeface.create("serif",Typeface.BOLD):CrtFonts.pixel()' in cover,
+ "Native shelf previews use nonpixel serif type":
+    'archive || AppTheme.CLASSIC.equals(AppTheme.id())' in cover and '? NoirUi.SERIF : CrtFonts.pixel()' in cover,
  "Metadata fields use nonpixel fonts":'AppTheme.isNoir()?NoirUi.SANS:CrtFonts.pixel()' in metadata,
  "Compose bookshelf wood color is isolated":all(x in board for x in [
      ':velora_shelf_wood_top_pixel', ':velora_shelf_wood_bottom_pixel', ':velora_shelf_wood_edge_pixel',
      '0xffb99b76L','0xff6f5040L','0xffd6b994L',
      '0xff203023L','0xff172219L','0xffc5df8bL',
      'Lapp/velora/reader/crtui/AppTheme;->isNoir()Z']),
- "Version bump":bool(search(r"versionCode:\s*261\s+versionName:\s*0\.9\.161",
-                                (root/"decoded/apktool.yml").read_text(encoding="utf-8"))),
 }
 for name,yes in checks.items():print(("PASS: " if yes else "FAIL: ")+name)
 if not all(checks.values()):raise SystemExit("Cartoteka dots/wood contract failed")

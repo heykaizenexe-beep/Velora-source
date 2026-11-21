@@ -5,9 +5,9 @@ import json, subprocess
 ROOT=Path(__file__).resolve().parent.parent
 out=ROOT/'build-output/app-theme-test';out.mkdir(exist_ok=True)
 files={
-'android/content/Context.java':'''package android.content;public abstract class Context{public static final int MODE_PRIVATE=0;public Context getApplicationContext(){return this;}public abstract SharedPreferences getSharedPreferences(String n,int m);}''',
+'android/content/Context.java':'''package android.content;public abstract class Context{public static final int MODE_PRIVATE=0;public Context getApplicationContext(){return this;}public android.content.res.Resources getResources(){throw new UnsupportedOperationException();}public abstract SharedPreferences getSharedPreferences(String n,int m);}''',
 'android/content/SharedPreferences.java':'''package android.content;import java.util.Map;public interface SharedPreferences{Map<String,?> getAll();String getString(String k,String d);Editor edit();interface Editor{Editor putString(String k,String v);void apply();}}''',
-'app/velora/reader/crtui/CrtTheme.java':'''package app.velora.reader.crtui;public class CrtTheme{static int changes;public static void onAppearanceChanged(){changes++;}}''',
+'app/velora/reader/crtui/CrtTheme.java':'''package app.velora.reader.crtui;public class CrtTheme{static int changes;public static void onAppearanceChanged(){changes++;}public static void observeDark(){}}''',
 'app/velora/reader/crtui/ThemeHarness.java':'''package app.velora.reader.crtui;
 import android.content.*;import java.util.*;import java.lang.reflect.*;
 public class ThemeHarness{
@@ -35,6 +35,16 @@ public class ThemeHarness{
    check(existing.store("reader_preferences").values.get("paper").equals("SEPIA"));
    check(existing.store("reader_preferences").writes==0);
   }
+  for(String id : new String[]{AppTheme.CLASSIC, AppTheme.NOIR}){
+   AppTheme.select(existing,id);
+   check(CrtPalette.color(false,CrtPalette.BACKGROUND)==VeloraDesign.EDITORIAL_PAPER);
+   check(CrtPalette.color(true,CrtPalette.BACKGROUND)==VeloraDesign.EDITORIAL_PAPER);
+   check(CrtPalette.color(false,CrtPalette.PRIMARY)==VeloraDesign.EDITORIAL_ACCENT);
+   check(CrtColorMath.contrast(CrtPalette.color(false,CrtPalette.ON_PRIMARY),
+                              CrtPalette.color(false,CrtPalette.PRIMARY))>=4.5);
+  }
+  AppTheme.select(existing,AppTheme.JOURNAL);check(CrtPalette.color(false,CrtPalette.BACKGROUND)==0xffededed);
+  AppTheme.select(existing,AppTheme.PIXEL_CAT);check(CrtPalette.color(true,CrtPalette.PRIMARY)==0xffc5df8b);
   AppTheme.select(existing,"unknown");check(!AppTheme.isPixel());
   existing.store("velora_app_themes").values.put("theme_id",17);restart();AppTheme.initialize(existing);check(AppTheme.isPixel());
   System.out.println("PASS: "+checks+" skin migration, fresh-install default, persistent selection, unknown/corrupt values and page/CRT preference isolation checks");
@@ -43,8 +53,9 @@ public class ThemeHarness{
 for name,source in files.items():
  p=out/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(source)
 classes=out/'classes';classes.mkdir(exist_ok=True)
-sources=[ROOT/'native-source/app/velora/reader/crtui'/name for name in ('AppTheme.java','CrtPalette.java','CrtColorMath.java')]
-subprocess.run(['java','-jar',str(ROOT/'tool-cache/ecj.jar'),'-1.8','-warn:none','-d',str(classes)]+list(map(str,sources))+[str(out/p) for p in files],check=True)
+sources=[ROOT/'native-source/app/velora/reader/crtui'/name for name in ('AppTheme.java','CrtPalette.java','CrtColorMath.java','VeloraDesign.java')]
+subprocess.run(['java','-jar',str(ROOT/'tool-cache/ecj.jar'),'-1.8','-warn:none','-cp',str(ROOT/'tool-cache/android.jar'),'-d',str(classes)]+list(map(str,sources))+[str(out/p) for p in files],check=True)
 r=subprocess.run(['java','-cp',str(classes),'app.velora.reader.crtui.ThemeHarness'],capture_output=True,text=True,check=True)
+(ROOT/'verification').mkdir(exist_ok=True)
 (ROOT/'verification/v179-theme-preferences.json').write_text(json.dumps({'passed':True,'result':r.stdout.strip(),'limit':'Production preferences with in-memory Android services; no Android UI run.'},indent=2)+'\n')
 print(r.stdout.strip())
